@@ -9,7 +9,7 @@
 > **Live Interactive Dashboard:** [`Predictive Analytics & Forecasting`](https://r-predictive-analytics-forecasting-suite.streamlit.app)  
 ---
 
-## Executive Impact & Contribution Highlights (CV / LinkedIn Ready)
+## Executive Impact & Contribution Highlights
 
 - **Refactored** 5 core predictive modeling pipelines in **R** (Telco Churn `N = 7,032`, ARIMA 12-month Retail & `AirPassengers` forecasting, Heart Disease Decision Tree/Random Forest, SVM vs. Neural Net, and OLS/GLS AR(1) diagnostics) into modular, zero-hardcoded-path scripts.
 - **Identified & Resolved** 4 critical ML/code defects — including `math.score` target leakage in SVM/NN, `customerID` memorization in Telco `glm()`, runtime prediction ordering in Random Forest, and Durbin-Watson autocorrelation (`DW = 0.95`) via `nlme::gls(corAR1())`.
