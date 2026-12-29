@@ -2,10 +2,11 @@
 
 > **End-to-End Statistical Modeling, Classification, ARIMA Forecasting & Regression Diagnostics in R — with Verified Bug/Leakage Fixes and an Interactive Streamlit Companion**
 
-[![Live Interactive Workbench](https://img.shields.io/badge/Streamlit-Interactive%20Workbench-FF4B4B?logo=streamlit&logoColor=white)](https://share.streamlit.io/) *(Update with deployed Streamlit Community Cloud URL)*
+[![Live Interactive Workbench](https://img.shields.io/badge/Streamlit-Interactive%20Workbench-FF4B4B?logo=streamlit&logoColor=white)](https://r-predictive-analytics-forecasting-suite.streamlit.app)
 [![R](https://img.shields.io/badge/R-4.3%2B%20Tidyverse%20%7C%20caret%20%7C%20forecast-276DC3?logo=r&logoColor=white)](r_scripts/)
 [![Tests](https://img.shields.io/badge/Pytest-Unit%20%26%20Hygiene%20Tested-0A9EDC?logo=pytest&logoColor=white)](tests/test_predictive_suite.py)
 
+> **Live Interactive Dashboard:** [`Predictive Analytics & Forecasting`](https://r-predictive-analytics-forecasting-suite.streamlit.app)  
 ---
 
 ## 1. Overview & Business Problem
