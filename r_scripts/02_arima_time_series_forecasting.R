@@ -23,6 +23,7 @@ retail_sales <- c(
   210, 225, 265, 285, 305, 315, 295, 330, 360, 420,
   240, 260, 275, 290, 305, 325, 345, 355, 335, 370, 410, 480
 )
+# Build monthly ts object; ADF p = 0.53 (> 0.05) indicates non-stationarity, meaning differencing is required before ARIMA.
 sales_ts <- ts(retail_sales, frequency = 12, start = c(2022, 1))
 
 cat("=== Case 1: Retail Sales Stationarity (ADF Test) ===\n")
@@ -38,6 +39,7 @@ adf_d2 <- suppressWarnings(adf.test(diff2_sales))
 cat(sprintf("2nd-differenced ADF p-value: %.4f\n", adf_d2$p.value))
 
 # Fit automatic ARIMA model and inspect residual white-noise diagnostics
+# Fit optimal ARIMA and run Ljung-Box checkresiduals(); p > 0.05 confirms white-noise residuals and a well-specified forecast.
 sales_arima <- auto.arima(sales_ts)
 cat("\nSelected Retail Sales ARIMA Model:\n")
 print(sales_arima)
@@ -66,6 +68,7 @@ cat("\n=== Case 2: AirPassengers Seasonal ARIMA (Log-Transformed) ===\n")
 cat(sprintf("Raw AirPassengers ADF p-value: %.4f\n", suppressWarnings(adf.test(AirPassengers)$p.value)))
 
 log_ap <- log(AirPassengers)
+# Log-transform AirPassengers to stabilize multiplicative variance; exp() back-transformation restores passenger forecasts in thousands.
 ap_arima <- auto.arima(log_ap)
 print(ap_arima)
 

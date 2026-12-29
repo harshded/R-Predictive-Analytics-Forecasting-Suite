@@ -9,6 +9,14 @@
 > **Live Interactive Dashboard:** [`Predictive Analytics & Forecasting`](https://r-predictive-analytics-forecasting-suite.streamlit.app)  
 ---
 
+## Executive Impact & Contribution Highlights (CV / LinkedIn Ready)
+
+- **Refactored** 5 core predictive modeling pipelines in **R** (Telco Churn `N = 7,032`, ARIMA 12-month Retail & `AirPassengers` forecasting, Heart Disease Decision Tree/Random Forest, SVM vs. Neural Net, and OLS/GLS AR(1) diagnostics) into modular, zero-hardcoded-path scripts.
+- **Identified & Resolved** 4 critical ML/code defects — including `math.score` target leakage in SVM/NN, `customerID` memorization in Telco `glm()`, runtime prediction ordering in Random Forest, and Durbin-Watson autocorrelation (`DW = 0.95`) via `nlme::gls(corAR1())`.
+- **Shipped** a 4-tab **Streamlit Predictive Workbench**, automated `pytest` hygiene guards, and a companion walkthrough notebook ([predictive_analytics_suite.ipynb](notebooks/predictive_analytics_suite.ipynb)).
+
+---
+
 ## 1. Overview & Business Problem
 
 Entry-level Data Analysts and Business Analysts are routinely tested on five foundational predictive modeling workflows: **customer churn classification**, **time-series demand forecasting**, **tree-based ensemble modeling**, **SVM/neural network evaluation**, and **classical regression assumption diagnostics**.

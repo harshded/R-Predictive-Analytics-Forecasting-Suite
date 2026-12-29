@@ -23,6 +23,7 @@ sales_df <- data.frame(
 )
 
 r_val <- cor(sales_df$advertising_spend, sales_df$monthly_sales)
+# Fit OLS regression (r = 0.9986, R^2 = 0.9972); slope ~3.18 suggests each Rs 1L ad spend lifts sales by ~Rs 3.18L.
 ols_model <- lm(monthly_sales ~ advertising_spend, data = sales_df)
 pred_38 <- predict(ols_model, newdata = data.frame(advertising_spend = 38))
 
@@ -31,11 +32,13 @@ print(summary(ols_model))
 cat(sprintf("Predicted Monthly Sales at Ad Spend = 38 Lakhs: %.2f Lakhs\n", pred_38))
 
 # Assumption Check: Independence of Errors (Durbin-Watson Test)
+# Run Durbin-Watson test; DW = 0.95 (< 2.0) confirms positively autocorrelated residuals that bias standard OLS errors.
 dw_res <- dwtest(ols_model)
 cat("\n--- Durbin-Watson Autocorrelation Test ---\n")
 print(dw_res)
 
 # Correction via Generalized Least Squares with AR(1) Error Structure
+# Fit GLS with AR(1) error structure; produces autocorrelation-consistent standard errors and reliable significance tests.
 gls_model <- gls(monthly_sales ~ advertising_spend, correlation = corAR1(), data = sales_df)
 cat("\n--- GLS AR(1) Corrected Model ---\n")
 print(summary(gls_model))

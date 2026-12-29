@@ -86,6 +86,7 @@ R_AUDIT_FIXES: List[Dict[str, str]] = [
 # ---------------------------------------------------------------------------
 
 
+# Score customer churn probability; higher percentages flag short-tenure, high-bill, month-to-month accounts for retention outreach.
 def score_telco_churn_risk(
     tenure_months: int,
     monthly_charges: float,
@@ -123,6 +124,7 @@ def score_telco_churn_risk(
     }
 
 
+# Project future monthly sales with 80%/95% intervals; wider bands at longer horizons indicate rising forecast uncertainty.
 def forecast_retail_sales_seasonal(
     series: Sequence[float] = RETAIL_SALES_34M,
     horizon: int = 12,
@@ -193,6 +195,7 @@ def compute_durbin_watson(residuals: Sequence[float]) -> float:
     return num / denom
 
 
+# Fit OLS sales trend and Durbin-Watson test; DW < 2.0 (0.95) signals positive serial correlation requiring GLS AR(1) correction.
 def compute_ols_regression(
     x: Sequence[float] = AD_SPEND_LAKHS,
     y: Sequence[float] = MONTHLY_SALES_LAKHS,

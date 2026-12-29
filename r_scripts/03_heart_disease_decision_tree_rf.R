@@ -47,6 +47,7 @@ test_data  <- df[-train_idx, ]
 
 formula_obj <- as.formula(paste(target_col, "~ ."))
 
+# Fit interpretable CART Decision Tree; confusion matrix output benchmarks baseline classification accuracy.
 # 1. Decision Tree (CART via rpart) --------------------------------------------
 tree_model <- rpart(formula_obj, data = train_data, method = "class")
 tree_pred  <- predict(tree_model, newdata = test_data, type = "class")
@@ -59,6 +60,7 @@ png(file.path(out_dir, "decision_tree.png"), width = 1000, height = 650, res = 1
 rpart.plot(tree_model, main = paste(dataset_label, "— Decision Tree"))
 dev.off()
 
+# Train 100-tree Random Forest; higher test accuracy over the single tree shows ensemble variance reduction.
 # 2. Random Forest (ntree = 100) -----------------------------------------------
 # FIX: Predict `rf_pred` BEFORE calling `confusionMatrix(rf_pred, ...)`
 set.seed(123)

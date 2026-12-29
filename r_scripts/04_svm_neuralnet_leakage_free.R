@@ -34,6 +34,7 @@ names(students) <- make.names(names(students))
 students$Result <- factor(ifelse(students$math.score >= 40, 1, 0), levels = c(0, 1))
 
 # CRITICAL FIX: Drop the defining column `math.score` so models cannot cheat!
+# Drop defining math.score column to prevent target leakage; ensures reported accuracy reflects real generalization.
 students$math.score <- NULL
 
 # 2. 70/30 Train-Test Split ----------------------------------------------------
@@ -43,6 +44,7 @@ train_df  <- students[train_idx, ]
 test_df   <- students[-train_idx, ]
 
 # 3. Radial SVM Classifier (Probability Output for ROC/AUC) --------------------
+# Train Radial SVM classifier; ROC-AUC output measures true discriminative power without leaked features.
 svm_model <- svm(Result ~ ., data = train_df, kernel = "radial", probability = TRUE)
 svm_pred  <- predict(svm_model, newdata = test_df, probability = TRUE)
 svm_probs <- attr(svm_pred, "probabilities")[, "1"]
@@ -75,6 +77,7 @@ test_nn <- scale_with_train_bounds(test_df, train_mins, train_maxs)
 test_nn$Result <- as.numeric(as.character(test_df$Result))
 
 set.seed(123)
+# Train 3-node Neural Net on train-only scaled scores; comparing AUC against SVM reveals which model generalizes better.
 nn_model <- neuralnet(
   Result ~ reading.score + writing.score,
   data = train_nn,

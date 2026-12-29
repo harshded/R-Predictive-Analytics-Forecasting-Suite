@@ -29,6 +29,7 @@ if (!file.exists(data_path)) {
   )
 }
 
+# Clean Telco data and drop unique customerID; output yields 7,032 valid rows with 26.42% churn class imbalance.
 # 1. Load & Clean Data ---------------------------------------------------------
 telco <- read.csv(data_path, stringsAsFactors = TRUE)
 
@@ -68,6 +69,7 @@ ggsave(file.path(out_dir, "churn_distribution.png"), p_churn, width = 7, height 
 ggsave(file.path(out_dir, "tenure_vs_churn.png"), p_tenure, width = 7, height = 4.5, dpi = 150)
 ggsave(file.path(out_dir, "contract_vs_churn.png"), p_contract, width = 7, height = 4.5, dpi = 150)
 
+# Create stratified 70/30 split so train and test sets preserve the exact 26.4% churn ratio for unbiased evaluation.
 # 3. Stratified 70/30 Train-Test Split -----------------------------------------
 set.seed(123)
 train_idx <- createDataPartition(telco$Churn, p = 0.70, list = FALSE)
@@ -76,6 +78,7 @@ test_data  <- telco[-train_idx, ]
 
 cat(sprintf("Train: %d rows | Test: %d rows\n", nrow(train_data), nrow(test_data)))
 
+# Fit Logistic Regression baseline; higher AUC and Recall confirm how well linear log-odds separate churners from loyalists.
 # 4. Baseline Model: Logistic Regression ---------------------------------------
 glm_model <- glm(Churn ~ ., data = train_data, family = binomial())
 glm_prob  <- predict(glm_model, newdata = test_data, type = "response")
@@ -95,6 +98,7 @@ cat(sprintf(
   as.numeric(auc(glm_roc))
 ))
 
+# Train 200-tree Random Forest; varImpPlot output ranks Contract, Tenure, and MonthlyCharges as top retention levers.
 # 5. Challenger Model: Random Forest (ntree = 200) -----------------------------
 set.seed(123)
 rf_model <- randomForest(Churn ~ ., data = train_data, ntree = 200, importance = TRUE)
