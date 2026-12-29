@@ -1,0 +1,25 @@
+# R Artifacts
+.Rhistory
+.RData
+.Rproj.user/
+Rplots.pdf
+
+# Python & Testing
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Raw Datasets & Academic PII (Never Commit)
+data/*.csv
+data/*.xlsx
+*.pdf
+*.docx
+Study Material/
+
+# OS & Editor
+.env
+.DS_Store
+Thumbs.db
+.vscode/
