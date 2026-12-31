@@ -56,10 +56,48 @@ st.caption(
 )
 
 k1, k2, k3, k4 = st.columns(4)
-k1.metric("Telco Churn Cohort", f"{TELCO_VERIFIED_SUMMARY['cleaned_rows']:,}", f"{TELCO_VERIFIED_SUMMARY['churn_rate_pct']}% Churn Rate")
-k2.metric("Retail Sales History", "34 Months", "₹120L → ₹480L Peak")
-k3.metric("R Code/ML Bugs Fixed", "4 Verified", "Target Leakage + ID Leak + Runtime")
-k4.metric("OLS Ad-Spend Fit (r)", f"{compute_ols_regression()['pearson_r']:.4f}", f"DW = {compute_ols_regression()['durbin_watson']:.2f}")
+k1.metric(
+    "Telco Churn Cohort",
+    f"{TELCO_VERIFIED_SUMMARY['cleaned_rows']:,}",
+    f"{TELCO_VERIFIED_SUMMARY['churn_rate_pct']}% Churn Rate",
+    help="Cleaned IBM Telco customer records analyzed across contract type, tenure, and monthly charges.",
+)
+k2.metric(
+    "Retail Sales History",
+    "34 Months",
+    "₹120L → ₹480L Peak",
+    help="Monthly retail sales series used for ADF stationarity testing and 12-month ARIMA forecasting.",
+)
+k3.metric(
+    "R Code/ML Bugs Fixed",
+    "4 Verified",
+    "Target Leakage + ID Leak + Runtime",
+    help="Number of modeling and code-hygiene defects audited and resolved across the 5 R scripts.",
+)
+k4.metric(
+    "OLS Ad-Spend Fit (r)",
+    f"{compute_ols_regression()['pearson_r']:.4f}",
+    f"DW = {compute_ols_regression()['durbin_watson']:.2f}",
+    help="Strong linear fit between ad spend and sales, with Durbin-Watson < 2.0 signaling serial correlation fixed via GLS AR(1).",
+)
+
+with st.expander("Quick Guide: How to Use This Workbench & Key Concepts Explained", expanded=False):
+    st.markdown(
+        """
+        **How to navigate this workbench:**
+        - **Tab 1 (Churn Simulator):** Adjust customer tenure, monthly bill, and contract type to estimate churn risk.
+        - **Tab 2 (Retail Forecast):** Change the forecast horizon (`3–24` months) to inspect projected sales and 95% confidence bands.
+        - **Tab 3 (ML Hygiene Audit):** Review the 4 real leakage and runtime bugs caught and fixed in the R scripts.
+        - **Tab 4 (OLS vs. GLS):** Test ad-spend sales predictions and inspect why residual patterns require GLS AR(1).
+
+        **Key concepts in plain English:**
+        - **Target Leakage:** Accidentally leaving the answer key inside model predictors—creating fake ~100% accuracy that fails on new data.
+        - **ARIMA & Stationarity (ADF Test):** Checks whether a time series drifts over time and removes trend/seasonality to generate reliable multi-month forecasts.
+        - **Durbin-Watson (DW) & GLS AR(1):** `DW` near `2.0` means clean, independent errors; `DW < 1.5` signals repeating residual patterns that Generalized Least Squares (`corAR1`) corrects.
+        """
+    )
+
+st.divider()
 
 tab1, tab2, tab3, tab4 = st.tabs(
     [
@@ -72,6 +110,9 @@ tab1, tab2, tab3, tab4 = st.tabs(
 
 # --- TAB 1: Telco Churn ---
 with tab1:
+    st.caption(
+        "What this view shows: Interactive churn risk scorer calibrated to the 7,032-customer IBM Telco dataset alongside the verified class split and top churn drivers."
+    )
     c_left, c_right = st.columns([1.0, 1.2])
     with c_left:
         st.subheader("Interactive Customer Churn Risk Scorer")
@@ -82,7 +123,12 @@ with tab1:
         tech_sup = st.checkbox("Tech Support Add-on", value=False)
 
         risk = score_telco_churn_risk(tenure, charges, contract, paperless, tech_sup)
-        st.metric("Estimated Churn Probability", f"{risk['churn_probability_pct']:.1f}%", risk["risk_tier"])
+        st.metric(
+            "Estimated Churn Probability",
+            f"{risk['churn_probability_pct']:.1f}%",
+            risk["risk_tier"],
+            help="Predicted likelihood of customer cancellation based on tenure, monthly charges, contract type, and support add-ons.",
+        )
         st.caption(
             "Illustrative logistic scorer calibrated to the verified IBM Telco EDA drivers "
             "(short tenure, high monthly charges, and month-to-month contracts)."
@@ -110,6 +156,9 @@ with tab1:
 # --- TAB 2: Retail Sales Forecasting ---
 with tab2:
     st.subheader("Monthly Retail Sales — Stationarity & Multi-Month Forecast (from Lab5.R)")
+    st.caption(
+        "What this view shows: Projects 34 months of seasonal retail sales forward with a 95% prediction interval showing the realistic high/low forecast range."
+    )
     horizon = st.slider("Forecast Horizon (Months)", 3, 24, 12)
     fc = forecast_retail_sales_seasonal(RETAIL_SALES_34M, horizon=horizon)
     fc_df = pd.DataFrame(fc["forecasts"])
@@ -141,6 +190,9 @@ with tab2:
 # --- TAB 3: ML Hygiene & Leakage Audit ---
 with tab3:
     st.subheader("ML Code Quality & Target Leakage Fixes Applied Across the R Suite")
+    st.caption(
+        "What this view shows: Documents the 4 modeling and code-hygiene defects caught during refactoring—verified automatically by pytest."
+    )
     audit_df = pd.DataFrame(R_AUDIT_FIXES)
     audit_df.columns = ["R Script", "Original Issue Found", "Engineering Fix Applied", "Severity"]
     st.dataframe(audit_df, use_container_width=True, hide_index=True)
@@ -157,14 +209,35 @@ with tab3:
 # --- TAB 4: OLS vs GLS AR(1) Diagnostics ---
 with tab4:
     st.subheader("Advertising Spend vs. Monthly Sales — OLS Fit & Autocorrelation Diagnostics")
+    st.caption(
+        "What this view shows: Predicts monthly sales from ad spend while checking the Residuals vs. Fitted plot and Durbin-Watson statistic for serial correlation."
+    )
     ad_input = st.slider("Test Advertising Spend (₹ Lakhs)", 5.0, 50.0, 38.0, step=1.0)
     ols = compute_ols_regression(AD_SPEND_LAKHS, MONTHLY_SALES_LAKHS, predict_x=ad_input)
 
     o1, o2, o3, o4 = st.columns(4)
-    o1.metric("OLS Equation", f"y = {ols['intercept']:.2f} + {ols['slope']:.2f}x")
-    o2.metric("R² / Pearson r", f"{ols['r_squared']:.4f}", f"r = {ols['pearson_r']:.4f}")
-    o3.metric("Durbin-Watson Stat", f"{ols['durbin_watson']:.3f}", f"AR(1) ρ = {ols['ar1_rho']:.2f}")
-    o4.metric(f"Predicted Sales @ ₹{ad_input:.0f}L", f"₹{ols['predicted_y']:.2f}L")
+    o1.metric(
+        "OLS Equation",
+        f"y = {ols['intercept']:.2f} + {ols['slope']:.2f}x",
+        help="Linear regression equation estimating Monthly Sales (y) from Advertising Spend (x).",
+    )
+    o2.metric(
+        "R² / Pearson r",
+        f"{ols['r_squared']:.4f}",
+        f"r = {ols['pearson_r']:.4f}",
+        help="Share of sales variance explained by ad spend (R²) and linear correlation strength (r).",
+    )
+    o3.metric(
+        "Durbin-Watson Stat",
+        f"{ols['durbin_watson']:.3f}",
+        f"AR(1) ρ = {ols['ar1_rho']:.2f}",
+        help="Tests whether regression errors correlate across time; ~2.0 is ideal, while values far below 2.0 signal positive autocorrelation.",
+    )
+    o4.metric(
+        f"Predicted Sales @ ₹{ad_input:.0f}L",
+        f"₹{ols['predicted_y']:.2f}L",
+        help="Expected monthly sales predicted by the OLS model at your selected advertising budget.",
+    )
 
     d_left, d_right = st.columns(2)
     with d_left:
